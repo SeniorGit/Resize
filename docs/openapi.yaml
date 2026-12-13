@@ -1,0 +1,83 @@
+openapi: 3.0.3
+info: { title: Resize, version: 1.0.0 }
+servers: [{ url: 'http://127.0.0.1:3000' }]
+paths:
+  /api/config:
+    get:
+      responses:
+        '200':
+          description: Batas upload
+          content:
+            application/json:
+              schema:
+                type: object
+                properties: { maxUploadMb: { type: number } }
+  /api/image:
+    post:
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, mode, format]
+              properties:
+                file: { type: string, format: binary }
+                mode: { type: string, enum: [dimensions, percent, filesize] }
+                targetKb: { type: integer, minimum: 5, maximum: 99999, description: Wajib untuk mode filesize }
+                width: { type: integer, minimum: 1, maximum: 10000 }
+                height: { type: integer, minimum: 1, maximum: 10000 }
+                percent: { type: integer, minimum: 1, maximum: 400 }
+                keepAspect: { type: boolean, default: true }
+                allowUpscale: { type: boolean, default: false }
+                format: { type: string, enum: [jpg, png, webp] }
+                quality: { type: integer, minimum: 1, maximum: 100, default: 80 }
+      responses:
+        '200':
+          description: Gambar hasil (attachment)
+          content:
+            image/jpeg: { schema: { type: string, format: binary } }
+            image/png: { schema: { type: string, format: binary } }
+            image/webp: { schema: { type: string, format: binary } }
+        default: { $ref: '#/components/responses/Error' }
+  /api/pdf:
+    post:
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, size]
+              properties:
+                file: { type: string, format: binary }
+                size: { type: string, enum: [keep, a4, a3, a5, letter, legal, custom, scale] }
+                widthMm: { type: number, minimum: 10, maximum: 2000 }
+                heightMm: { type: number, minimum: 10, maximum: 2000 }
+                scale: { type: integer, minimum: 10, maximum: 400 }
+                targetKb: { type: integer, minimum: 5, maximum: 99999, description: Batas ukuran hasil }
+                compress: { type: boolean, default: false }
+                quality: { type: integer, minimum: 1, maximum: 100, default: 60 }
+      responses:
+        '200':
+          description: PDF hasil (attachment)
+          content:
+            application/pdf: { schema: { type: string, format: binary } }
+        default: { $ref: '#/components/responses/Error' }
+components:
+  responses:
+    Error:
+      description: 400, 404, 413, 415, 422 atau 500
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                properties:
+                  code:
+                    type: string
+                    enum: [INVALID_FIELD, FILE_REQUIRED, TOO_MANY_FILES, NOT_FOUND, FILE_TOO_LARGE, UNSUPPORTED_TYPE, INVALID_FILE, IMAGE_TOO_LARGE, PDF_ENCRYPTED, PDF_TOO_MANY_PAGES, TARGET_UNREACHABLE, INTERNAL]
+                  message: { type: string }
+                  field: { type: string }
