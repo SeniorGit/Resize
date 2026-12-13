@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resize: kecilin foto dan PDF</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg class="blob" viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M50 6c26 0 44 17 44 43 0 29-18 45-44 45S6 79 6 50C6 22 24 6 50 6Z" fill="#c8ff3d" stroke="#1b1033" stroke-width="5"/>
+        <circle cx="36" cy="44" r="7" fill="#1b1033"/><circle cx="64" cy="44" r="7" fill="#1b1033"/>
+        <path d="M34 63q16 16 32 0" fill="none" stroke="#1b1033" stroke-width="6" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <h1>Resize</h1>
+        <p>Kecilin foto &amp; PDF, no ribet. Semuanya diproses di laptop kamu.</p>
+      </div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Jenis file">
+      <button type="button" role="tab" id="tab-image" aria-controls="panel-image" aria-selected="true">Foto</button>
+      <button type="button" role="tab" id="tab-pdf" aria-controls="panel-pdf" aria-selected="false" tabindex="-1">PDF</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="bench" role="tabpanel" id="panel-image" aria-labelledby="tab-image" data-kind="image">
+      <div class="mat">
+        <label class="drop">
+          <input type="file" name="file" accept="image/jpeg,image/png,image/webp">
+          <strong>Drop fotonya di sini</strong>
+          <span class="pick">Pilih foto</span>
+          <span>JPG, PNG, atau WebP. Maksimal <b data-max>20</b> MB.</span>
+        </label>
+        <div class="stage" hidden>
+          <div class="sheet">
+            <img alt="Pratinjau gambar asli">
+            <div class="cut"><span class="dim dim-w"></span><span class="dim dim-h"></span></div>
+          </div>
+        </div>
+        <p class="caption" aria-live="polite"></p>
+      </div>
+
+      <form class="settings" novalidate>
+        <fieldset class="chips">
+          <legend>Mau diapain?</legend>
+          <label><input type="radio" name="mode" value="filesize" checked><span>Kecilin ukuran file</span></label>
+          <label><input type="radio" name="mode" value="dimensions"><span>Atur piksel</span></label>
+          <label><input type="radio" name="mode" value="percent"><span>Pakai persen</span></label>
+        </fieldset>
+
+        <div data-show="mode:filesize">
+          <label>Maksimal berapa KB?
+            <input name="targetKb" type="text" inputmode="numeric" data-int data-min="5" data-max="99999" value="200" autocomplete="off">
+          </label>
+          <div class="presets">
+            <button type="button" data-kb="100">100 KB</button>
+            <button type="button" data-kb="200">200 KB</button>
+            <button type="button" data-kb="500">500 KB</button>
+            <button type="button" data-kb="1024">1 MB</button>
+          </div>
+          <p class="note">Kualitas diatur otomatis. Piksel baru dikurangi kalau perlu (PNG hampir selalu perlu).</p>
+        </div>
+
+        <div class="pair" data-show="mode:dimensions">
+          <label>Lebar (px)<input name="width" type="text" inputmode="numeric" data-int data-min="1" data-max="10000" autocomplete="off"></label>
+          <label>Tinggi (px)<input name="height" type="text" inputmode="numeric" data-int data-min="1" data-max="10000" autocomplete="off"></label>
+        </div>
+        <label data-show="mode:percent">Berapa persen dari aslinya?
+          <input name="percent" type="text" inputmode="numeric" data-int data-min="1" data-max="400" value="50" autocomplete="off">
+        </label>
+
+        <label class="check" data-show="mode:dimensions"><input type="checkbox" name="keepAspect" checked> Jaga proporsi, biar nggak gepeng</label>
+        <label class="check" data-show="mode:dimensions,percent"><input type="checkbox" name="allowUpscale"> Boleh diperbesar</label>
+
+        <fieldset class="chips">
+          <legend>Format hasil</legend>
+          <label><input type="radio" name="format" value="jpg" checked><span>JPG</span></label>
+          <label><input type="radio" name="format" value="png"><span>PNG</span></label>
+          <label><input type="radio" name="format" value="webp"><span>WebP</span></label>
+        </fieldset>
+        <label data-show="format:jpg,webp;mode:dimensions,percent">Kualitas <output>80</output>
+          <input type="range" name="quality" min="1" max="100" value="80">
+        </label>
+
+        <p class="error" role="alert"></p>
+        <button class="primary" type="submit">Gas, proses!</button>
+        <div class="result" hidden aria-live="polite"></div>
+      </form>
+    </section>
+
+    <section class="bench" role="tabpanel" id="panel-pdf" aria-labelledby="tab-pdf" data-kind="pdf" hidden>
+      <div class="mat">
+        <label class="drop">
+          <input type="file" name="file" accept="application/pdf">
+          <strong>Drop PDF-nya di sini</strong>
+          <span class="pick">Pilih PDF</span>
+          <span>Maksimal <b data-max>20</b> MB dan 500 halaman.</span>
+        </label>
+        <div class="stage" hidden>
+          <div class="page"><span class="dim dim-w"></span><span class="dim dim-h"></span></div>
+        </div>
+        <p class="caption" aria-live="polite"></p>
+      </div>
+
+      <form class="settings" novalidate>
+        <label class="check"><input type="checkbox" name="limit" checked> Kecilin ukuran file</label>
+        <div data-show="limit:true">
+          <label>Maksimal berapa KB?
+            <input name="targetKb" type="text" inputmode="numeric" data-int data-min="5" data-max="99999" value="500" autocomplete="off">
+          </label>
+          <div class="presets">
+            <button type="button" data-kb="200">200 KB</button>
+            <button type="button" data-kb="500">500 KB</button>
+            <button type="button" data-kb="1024">1 MB</button>
+            <button type="button" data-kb="2048">2 MB</button>
+          </div>
+        </div>
+        <label>Ukuran kertas
+          <select name="size">
+            <option value="keep">Jangan diubah</option>
+            <option value="a4">A4</option>
+            <option value="a3">A3</option>
+            <option value="a5">A5</option>
+            <option value="letter">Letter</option>
+            <option value="legal">Legal</option>
+            <option value="custom">Ukuran sendiri</option>
+            <option value="scale">Skala persen</option>
+          </select>
+        </label>
+        <div class="pair" data-show="size:custom">
+          <label>Lebar (mm)<input name="widthMm" type="text" inputmode="decimal" data-decimal data-min="10" data-max="2000" autocomplete="off"></label>
+          <label>Tinggi (mm)<input name="heightMm" type="text" inputmode="decimal" data-decimal data-min="10" data-max="2000" autocomplete="off"></label>
+        </div>
+        <label data-show="size:scale">Skala (%)
+          <input name="scale" type="text" inputmode="numeric" data-int data-min="10" data-max="400" value="50" autocomplete="off">
+        </label>
+
+        <label class="check" data-show="limit:false"><input type="checkbox" name="compress"> Perkecil foto di dalam PDF</label>
+        <label data-show="compress:true;limit:false">Kualitas foto <output>60</output>
+          <input type="range" name="quality" min="1" max="100" value="60">
+        </label>
+        <p class="note">Yang dikecilkan cuma foto JPEG di dalamnya, teks tetap bisa diseleksi. Tanda tangan digital jadi tidak berlaku.</p>
+
+        <p class="error" role="alert"></p>
+        <button class="primary" type="submit">Gas, proses!</button>
+        <div class="result" hidden aria-live="polite"></div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
